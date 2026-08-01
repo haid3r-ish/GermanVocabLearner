@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnPlayPause.setOnClickListener {
             if (isBound) {
                 if (playbackService?.playbackState?.value?.isPlaying == true) {
-                    playbackService?.pausePlayback()
+                    playbackService?. pausePlayback()
                 } else {
                     val intent = Intent(this, PlaybackService::class.java)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

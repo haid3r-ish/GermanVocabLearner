@@ -48,4 +48,42 @@ class SettingsRepository(context: Context) {
             putBoolean("testMode", settings.testMode)
         }.apply()
     }
+    fun getAiPrompt(): String {
+        return prefs.getString("aiPrompt", null) ?: DEFAULT_PROMPT
+    }
+
+    fun saveAiPrompt(prompt: String) {
+        prefs.edit().putString("aiPrompt", prompt).apply()
+    }
+
+    companion object {
+        const val DEFAULT_PROMPT = "" +
+            "I am creating a vocabulary dataset for my language learning app. Please generate a list of German words/phrases based on the parameters specified at the end of this message.\n\n" +
+            "You MUST output the result as a raw JSON array of objects. Do not include any markdown formatting, backticks, or conversational text. Just output the JSON array.\n\n" +
+            "Each object must follow this exact schema:\n" +
+            "[\n" +
+            "  {\n" +
+            "    \"german\": \"[The German word or phrase]\",\n" +
+            "    \"meaning\": \"[The English translation]\",\n" +
+            "    \"pronunciation\": \"[An intuitive phonetic spelling for an English speaker]\"\n" +
+            "  }\n" +
+            "]\n\n" +
+            "Example:\n" +
+            "[\n" +
+            "  {\n" +
+            "    \"german\": \"Apfel\",\n" +
+            "    \"meaning\": \"apple\",\n" +
+            "    \"pronunciation\": \"ahp-fel\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "    \"german\": \"Tschüss\",\n" +
+            "    \"meaning\": \"bye\",\n" +
+            "    \"pronunciation\": \"choos\"\n" +
+            "  }\n" +
+            "]\n\n" +
+            "---\n" +
+            "Please generate the dataset using these details:\n" +
+            "Number of words/phrases = \n" +
+            "Topic = "
+    }
 }

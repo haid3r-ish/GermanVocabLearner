@@ -31,6 +31,35 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnSave.setOnClickListener {
             saveSettings()
         }
+
+        binding.btnEditPrompt.setOnClickListener {
+            val currentPrompt = settingsRepository.getAiPrompt()
+            val editText = android.widget.EditText(this)
+            editText.setText(currentPrompt)
+            editText.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            editText.gravity = android.view.Gravity.TOP
+            editText.setLines(10)
+            
+            val margin = (16 * resources.displayMetrics.density).toInt()
+            val container = android.widget.FrameLayout(this)
+            val params = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.setMargins(margin, margin, margin, margin)
+            editText.layoutParams = params
+            container.addView(editText)
+
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("Edit AI Prompt")
+                .setView(container)
+                .setPositiveButton("Save") { _, _ ->
+                    settingsRepository.saveAiPrompt(editText.text.toString())
+                    Toast.makeText(this, "Prompt saved", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
     }
 
     private fun loadSettings() {

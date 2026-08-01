@@ -191,6 +191,15 @@
                 android:text="Test Mode (Hide text for muted languages)"
                 android:textColor="#FFFFFF" />
 
+            <Button
+                android:id="@+id/btnEditPrompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Edit AI Prompt"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="?attr/colorPrimary" />
+
         </LinearLayout>
     </ScrollView>
 

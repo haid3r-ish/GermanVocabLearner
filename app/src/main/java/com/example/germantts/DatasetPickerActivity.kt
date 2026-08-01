@@ -34,39 +34,8 @@ class DatasetPickerActivity : AppCompatActivity() {
         }
 
         binding.btnCopyPrompt.setOnClickListener {
-            val promptText = """
-I am creating a vocabulary dataset for my language learning app. Please generate a list of German words/phrases based on the parameters specified at the end of this message.
-
-You MUST output the result as a raw JSON array of objects. Do not include any markdown formatting, backticks, or conversational text. Just output the JSON array.
-
-Each object must follow this exact schema:
-[
-  {
-    "german": "[The German word or phrase]",
-    "meaning": "[The English translation]",
-    "pronunciation": "[An intuitive phonetic spelling for an English speaker]"
-  }
-]
-
-Example:
-[
-  {
-    "german": "Apfel",
-    "meaning": "apple",
-    "pronunciation": "ahp-fel"
-  },
-  {
-    "german": "Tschüss",
-    "meaning": "bye",
-    "pronunciation": "choos"
-  }
-]
-
----
-Please generate the dataset using these details:
-Number of words/phrases = 
-Topic = 
-            """.trimIndent()
+            val settingsRepo = SettingsRepository(this)
+            val promptText = settingsRepo.getAiPrompt()
             
             val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
             val clip = android.content.ClipData.newPlainText("Prompt", promptText)
