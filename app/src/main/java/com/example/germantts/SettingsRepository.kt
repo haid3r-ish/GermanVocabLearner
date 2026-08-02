@@ -5,17 +5,20 @@ import android.content.SharedPreferences
 
 enum class PlaybackOrder { SEQUENTIAL, RANDOM }
 enum class RepeatMode { INFINITE, ONCE, COUNT }
+enum class PlaybackDirection { DE_EN, EN_DE }
 
 data class AppSettings(
     val playbackOrder: PlaybackOrder = PlaybackOrder.SEQUENTIAL,
-    val pauseAfterGermanMs: Long = 1000L,
-    val pauseAfterEnglishMs: Long = 2000L,
+    val pauseAfterFirstMs: Long = 1000L,
+    val pauseAfterSecondMs: Long = 2000L,
     val repeatMode: RepeatMode = RepeatMode.INFINITE,
     val repeatCount: Int = 1,
     val showGerman: Boolean = true,
     val showEnglish: Boolean = true,
     val showPronunciation: Boolean = true,
-    val testMode: Boolean = true
+    val testMode: Boolean = true,
+    val touchMode: Boolean = false,
+    val playbackDirection: PlaybackDirection = PlaybackDirection.DE_EN
 )
 
 class SettingsRepository(context: Context) {
@@ -24,28 +27,32 @@ class SettingsRepository(context: Context) {
     fun getSettings(): AppSettings {
         return AppSettings(
             playbackOrder = PlaybackOrder.valueOf(prefs.getString("playbackOrder", PlaybackOrder.SEQUENTIAL.name) ?: PlaybackOrder.SEQUENTIAL.name),
-            pauseAfterGermanMs = prefs.getLong("pauseAfterGermanMs", 1000L),
-            pauseAfterEnglishMs = prefs.getLong("pauseAfterEnglishMs", 2000L),
+            pauseAfterFirstMs = prefs.getLong("pauseAfterGermanMs", 1000L),
+            pauseAfterSecondMs = prefs.getLong("pauseAfterEnglishMs", 2000L),
             repeatMode = RepeatMode.valueOf(prefs.getString("repeatMode", RepeatMode.INFINITE.name) ?: RepeatMode.INFINITE.name),
             repeatCount = prefs.getInt("repeatCount", 1),
             showGerman = prefs.getBoolean("showGerman", true),
             showEnglish = prefs.getBoolean("showEnglish", true),
             showPronunciation = prefs.getBoolean("showPronunciation", true),
-            testMode = prefs.getBoolean("testMode", true)
+            testMode = prefs.getBoolean("testMode", true),
+            touchMode = prefs.getBoolean("touchMode", false),
+            playbackDirection = PlaybackDirection.valueOf(prefs.getString("playbackDirection", PlaybackDirection.DE_EN.name) ?: PlaybackDirection.DE_EN.name)
         )
     }
 
     fun saveSettings(settings: AppSettings) {
         prefs.edit().apply {
             putString("playbackOrder", settings.playbackOrder.name)
-            putLong("pauseAfterGermanMs", settings.pauseAfterGermanMs)
-            putLong("pauseAfterEnglishMs", settings.pauseAfterEnglishMs)
+            putLong("pauseAfterGermanMs", settings.pauseAfterFirstMs)
+            putLong("pauseAfterEnglishMs", settings.pauseAfterSecondMs)
             putString("repeatMode", settings.repeatMode.name)
             putInt("repeatCount", settings.repeatCount)
             putBoolean("showGerman", settings.showGerman)
             putBoolean("showEnglish", settings.showEnglish)
             putBoolean("showPronunciation", settings.showPronunciation)
             putBoolean("testMode", settings.testMode)
+            putBoolean("touchMode", settings.touchMode)
+            putString("playbackDirection", settings.playbackDirection.name)
         }.apply()
     }
     fun getAiPrompt(): String {

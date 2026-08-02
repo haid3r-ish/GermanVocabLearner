@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="all">
+        <item
+            android:id="@+id/menu_test_mode"
+            android:title="Test Mode (hide muted text)" />
+        <item
+            android:id="@+id/menu_touch_mode"
+            android:title="Touch Mode" />
+    </group>
+    <item android:title="Playback Direction">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/menu_dir_de_en"
+                    android:title="German → English" />
+                <item
+                    android:id="@+id/menu_dir_en_de"
+                    android:title="English → German" />
+            </group>
+        </menu>
+    </item>
+</menu>

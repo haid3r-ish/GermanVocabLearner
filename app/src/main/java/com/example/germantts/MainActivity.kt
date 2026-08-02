@@ -66,6 +66,51 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        binding.btnTools.setOnClickListener {
+            val popup = android.widget.PopupMenu(this, binding.btnTools)
+            popup.menuInflater.inflate(R.menu.menu_tools, popup.menu)
+
+            val currentSettings = SettingsRepository(this).getSettings()
+            
+            popup.menu.findItem(R.id.menu_test_mode).isChecked = currentSettings.testMode
+            popup.menu.findItem(R.id.menu_touch_mode).isChecked = currentSettings.touchMode
+            
+            if (currentSettings.playbackDirection == PlaybackDirection.DE_EN) {
+                popup.menu.findItem(R.id.menu_dir_de_en).isChecked = true
+            } else {
+                popup.menu.findItem(R.id.menu_dir_en_de).isChecked = true
+            }
+
+            popup.setOnMenuItemClickListener { item ->
+                var settings = SettingsRepository(this).getSettings()
+                when (item.itemId) {
+                    R.id.menu_test_mode -> {
+                        item.isChecked = !item.isChecked
+                        settings = settings.copy(testMode = item.isChecked)
+                    }
+                    R.id.menu_touch_mode -> {
+                        item.isChecked = !item.isChecked
+                        settings = settings.copy(touchMode = item.isChecked)
+                    }
+                    R.id.menu_dir_de_en -> {
+                        item.isChecked = true
+                        settings = settings.copy(playbackDirection = PlaybackDirection.DE_EN)
+                    }
+                    R.id.menu_dir_en_de -> {
+                        item.isChecked = true
+                        settings = settings.copy(playbackDirection = PlaybackDirection.EN_DE)
+                    }
+                }
+                SettingsRepository(this).saveSettings(settings)
+                
+                appSettings = settings
+                playbackService?.playbackState?.value?.let { updateUI(it) }
+                
+                true
+            }
+            popup.show()
+        }
+
         binding.btnPlayPause.setOnClickListener {
             if (isBound) {
                 if (playbackService?.playbackState?.value?.isPlaying == true) {
@@ -109,6 +154,22 @@ class MainActivity : AppCompatActivity() {
         binding.btnStartOver.setOnClickListener {
             if (isBound) {
                 playbackService?.startOver()
+            }
+        }
+
+        binding.touchZoneLeft.setOnClickListener {
+            if (isBound) {
+                playbackService?.previousWord()
+            }
+        }
+        
+        binding.touchZoneCenter.setOnClickListener {
+            binding.btnPlayPause.performClick()
+        }
+        
+        binding.touchZoneRight.setOnClickListener {
+            if (isBound) {
+                playbackService?.nextWord()
             }
         }
     }
@@ -192,8 +253,17 @@ class MainActivity : AppCompatActivity() {
             binding.btnPlayPause.setImageResource(android.R.drawable.ic_media_play)
         }
         
-        binding.btnRepeat.isEnabled = state.isPlaying
-        binding.btnSlow.isEnabled = state.isPlaying
+        if (appSettings.touchMode) {
+            binding.mediaControls.visibility = android.view.View.GONE
+            binding.extraControls.visibility = android.view.View.GONE
+            binding.btnStartOver.visibility = android.view.View.GONE
+            binding.touchOverlay.visibility = android.view.View.VISIBLE
+        } else {
+            binding.mediaControls.visibility = android.view.View.VISIBLE
+            binding.extraControls.visibility = android.view.View.VISIBLE
+            binding.btnStartOver.visibility = android.view.View.VISIBLE
+            binding.touchOverlay.visibility = android.view.View.GONE
+        }
     }
 
     private fun checkPermissions() {

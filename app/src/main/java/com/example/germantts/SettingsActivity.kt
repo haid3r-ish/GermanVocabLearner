@@ -70,27 +70,26 @@ class SettingsActivity : AppCompatActivity() {
             PlaybackOrder.RANDOM -> binding.rbRandom.isChecked = true
         }
 
-        binding.etPauseGerman.setText(settings.pauseAfterGermanMs.toString())
-        binding.etPauseEnglish.setText(settings.pauseAfterEnglishMs.toString())
+        binding.etPauseGerman.setText(settings.pauseAfterFirstMs.toString())
+        binding.etPauseEnglish.setText(settings.pauseAfterSecondMs.toString())
 
         when (settings.repeatMode) {
             RepeatMode.INFINITE -> binding.rbInfinite.isChecked = true
             RepeatMode.ONCE -> binding.rbOnce.isChecked = true
             RepeatMode.COUNT -> {
                 binding.rbCount.isChecked = true
-                binding.tilRepeatCount.visibility = View.VISIBLE
+                binding.tilRepeatCount.visibility = android.view.View.VISIBLE
             }
         }
 
         if (settings.repeatMode != RepeatMode.COUNT) {
-            binding.tilRepeatCount.visibility = View.GONE
+            binding.tilRepeatCount.visibility = android.view.View.GONE
         }
 
         binding.etRepeatCount.setText(settings.repeatCount.toString())
         binding.cbShowGerman.isChecked = settings.showGerman
         binding.cbShowEnglish.isChecked = settings.showEnglish
         binding.cbShowPronunciation.isChecked = settings.showPronunciation
-        binding.cbTestMode.isChecked = settings.testMode
         
         binding.cbShowGerman.setOnCheckedChangeListener { _, isChecked ->
             if (!isChecked && !binding.cbShowEnglish.isChecked) {
@@ -118,16 +117,20 @@ class SettingsActivity : AppCompatActivity() {
         
         val repeatCount = binding.etRepeatCount.text.toString().toIntOrNull() ?: 1
 
+        val oldSettings = settingsRepository.getSettings()
+        
         val settings = AppSettings(
             playbackOrder = order,
-            pauseAfterGermanMs = pauseGer,
-            pauseAfterEnglishMs = pauseEng,
+            pauseAfterFirstMs = pauseGer,
+            pauseAfterSecondMs = pauseEng,
             repeatMode = repeatMode,
             repeatCount = repeatCount,
             showGerman = binding.cbShowGerman.isChecked,
             showEnglish = binding.cbShowEnglish.isChecked,
             showPronunciation = binding.cbShowPronunciation.isChecked,
-            testMode = binding.cbTestMode.isChecked
+            testMode = oldSettings.testMode,
+            touchMode = oldSettings.touchMode,
+            playbackDirection = oldSettings.playbackDirection
         )
 
         settingsRepository.saveSettings(settings)

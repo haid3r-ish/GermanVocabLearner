@@ -11,7 +11,8 @@ import java.io.File
 class DatasetPickerAdapter(
     private var datasets: List<File>,
     private val onDatasetSelected: (File) -> Unit,
-    private val onDatasetDeleted: (File) -> Unit
+    private val onDatasetDeleted: (File) -> Unit,
+    private val onDatasetLongClick: (File) -> Unit
 ) : RecyclerView.Adapter<DatasetPickerAdapter.DatasetViewHolder>() {
 
     class DatasetViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -31,6 +32,11 @@ class DatasetPickerAdapter(
 
         holder.itemView.setOnClickListener {
             onDatasetSelected(item)
+        }
+
+        holder.itemView.setOnLongClickListener {
+            onDatasetLongClick(item)
+            true
         }
 
         holder.btnDelete.setOnClickListener {

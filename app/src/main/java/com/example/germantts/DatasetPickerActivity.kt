@@ -75,6 +75,13 @@ class DatasetPickerActivity : AppCompatActivity() {
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
+            },
+            onDatasetLongClick = { file ->
+                val content = file.readText()
+                val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val clip = android.content.ClipData.newPlainText("JSON", content)
+                clipboard.setPrimaryClip(clip)
+                Toast.makeText(this, "Content copied to clipboard", Toast.LENGTH_SHORT).show()
             }
         )
         binding.rvDatasets.layoutManager = LinearLayoutManager(this)

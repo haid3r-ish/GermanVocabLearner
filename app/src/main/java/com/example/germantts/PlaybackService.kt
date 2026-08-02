@@ -337,9 +337,12 @@ class PlaybackService : Service(), TextToSpeech.OnInitListener {
     }
 
     fun replay(slow: Boolean) {
-        if (!_playbackState.value.isPlaying) return
         isSlowMo = slow
-        playCurrentWord()
+        if (!_playbackState.value.isPlaying) {
+            startPlayback()
+        } else {
+            playCurrentWord()
+        }
     }
 
     private fun playCurrentWord() {
@@ -374,18 +377,36 @@ class PlaybackService : Service(), TextToSpeech.OnInitListener {
             val statusText = if (isSlowMo) "Speaking (Slow): ${item.german}" else "Speaking: ${item.german}"
             updateNotification(statusText)
 
-            // Speak German if enabled
-            if (appSettings.showGerman) {
-                tts?.setSpeechRate(if (isSlowMo) 0.3f else 1.0f)
-                speakAndWait(item.german, Locale.GERMAN)
-                delay(appSettings.pauseAfterGermanMs)
-            }
+            val isDeEn = appSettings.playbackDirection == PlaybackDirection.DE_EN
 
-            // Speak English if enabled
-            if (appSettings.showEnglish) {
-                tts?.setSpeechRate(1.0f)
-                speakAndWait(item.meaning, Locale.ENGLISH)
-                delay(appSettings.pauseAfterEnglishMs)
+            if (isDeEn) {
+                // Speak German if enabled
+                if (appSettings.showGerman) {
+                    tts?.setSpeechRate(if (isSlowMo) 0.3f else 1.0f)
+                    speakAndWait(item.german, Locale.GERMAN)
+                    delay(appSettings.pauseAfterFirstMs)
+                }
+
+                // Speak English if enabled
+                if (appSettings.showEnglish) {
+                    tts?.setSpeechRate(1.0f)
+                    speakAndWait(item.meaning, Locale.ENGLISH)
+                    delay(appSettings.pauseAfterSecondMs)
+                }
+            } else {
+                // Speak English if enabled
+                if (appSettings.showEnglish) {
+                    tts?.setSpeechRate(1.0f)
+                    speakAndWait(item.meaning, Locale.ENGLISH)
+                    delay(appSettings.pauseAfterFirstMs)
+                }
+
+                // Speak German if enabled
+                if (appSettings.showGerman) {
+                    tts?.setSpeechRate(if (isSlowMo) 0.3f else 1.0f)
+                    speakAndWait(item.german, Locale.GERMAN)
+                    delay(appSettings.pauseAfterSecondMs)
+                }
             }
             
             // Reset slow mo flag for the next word

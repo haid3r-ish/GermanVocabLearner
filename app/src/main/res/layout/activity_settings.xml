@@ -59,44 +59,57 @@
                     android:textColor="#FFFFFF" />
             </RadioGroup>
 
+
+
+            <!-- Pause Configurations -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Pauses (Milliseconds)"
+                android:text="Pause Configurations"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"
-                android:textSize="16sp" />
+                android:layout_marginTop="24dp" />
 
-            <com.google.android.material.textfield.TextInputLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="Pause After German"
-                app:boxBackgroundColor="#1E1E1E">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etPauseGerman"
-                    android:layout_width="match_parent"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+                
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:textColor="#FFFFFF" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:hint="Pause after Word 1 (ms)"
+                    app:boxBackgroundColor="#333333"
+                    app:hintTextColor="#AAAAAA">
+                    
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPauseGerman"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:textColor="#FFFFFF"/>
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="Pause After English"
-                app:boxBackgroundColor="#1E1E1E">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etPauseEnglish"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:textColor="#FFFFFF" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:hint="Pause after Word 2 (ms)"
+                    app:boxBackgroundColor="#333333"
+                    app:hintTextColor="#AAAAAA">
+                    
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPauseEnglish"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:textColor="#FFFFFF"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -183,13 +196,7 @@
                 android:text="Show Pronunciation (Future)"
                 android:textColor="#FFFFFF" />
                 
-            <CheckBox
-                android:id="@+id/cbTestMode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Test Mode (Hide text for muted languages)"
-                android:textColor="#FFFFFF" />
+
 
             <Button
                 android:id="@+id/btnEditPrompt"
