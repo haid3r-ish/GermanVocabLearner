@@ -67,48 +67,80 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnTools.setOnClickListener {
-            val popup = android.widget.PopupMenu(this, binding.btnTools)
-            popup.menuInflater.inflate(R.menu.menu_tools, popup.menu)
-
-            val currentSettings = SettingsRepository(this).getSettings()
+            val popupView = layoutInflater.inflate(R.layout.popup_tools, null)
+            val popupWindow = android.widget.PopupWindow(
+                popupView,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+            )
+            popupWindow.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
             
-            popup.menu.findItem(R.id.menu_test_mode).isChecked = currentSettings.testMode
-            popup.menu.findItem(R.id.menu_touch_mode).isChecked = currentSettings.touchMode
+            val cbTestMode = popupView.findViewById<android.widget.CheckBox>(R.id.cbPopupTestMode)
+            val cbTouchMode = popupView.findViewById<android.widget.CheckBox>(R.id.cbPopupTouchMode)
+            val rgDirection = popupView.findViewById<android.widget.RadioGroup>(R.id.rgPopupDirection)
+            val btnDirHeader = popupView.findViewById<android.view.View>(R.id.btnDirectionHeader)
+            val llDirOptions = popupView.findViewById<android.view.View>(R.id.llDirectionOptions)
+            val ivExpand = popupView.findViewById<android.widget.ImageView>(R.id.ivExpandIcon)
+            
+            val settingsRepo = SettingsRepository(this)
+            val currentSettings = settingsRepo.getSettings()
+            
+            cbTestMode.isChecked = currentSettings.testMode
+            cbTouchMode.isChecked = currentSettings.touchMode
             
             if (currentSettings.playbackDirection == PlaybackDirection.DE_EN) {
-                popup.menu.findItem(R.id.menu_dir_de_en).isChecked = true
+                rgDirection.check(R.id.rbPopupDeEn)
             } else {
-                popup.menu.findItem(R.id.menu_dir_en_de).isChecked = true
+                rgDirection.check(R.id.rbPopupEnDe)
             }
-
-            popup.setOnMenuItemClickListener { item ->
-                var settings = SettingsRepository(this).getSettings()
-                when (item.itemId) {
-                    R.id.menu_test_mode -> {
-                        item.isChecked = !item.isChecked
-                        settings = settings.copy(testMode = item.isChecked)
-                    }
-                    R.id.menu_touch_mode -> {
-                        item.isChecked = !item.isChecked
-                        settings = settings.copy(touchMode = item.isChecked)
-                    }
-                    R.id.menu_dir_de_en -> {
-                        item.isChecked = true
-                        settings = settings.copy(playbackDirection = PlaybackDirection.DE_EN)
-                    }
-                    R.id.menu_dir_en_de -> {
-                        item.isChecked = true
-                        settings = settings.copy(playbackDirection = PlaybackDirection.EN_DE)
-                    }
-                }
-                SettingsRepository(this).saveSettings(settings)
-                
-                appSettings = settings
+            
+            val applySettings = {
+                val newDir = if (rgDirection.checkedRadioButtonId == R.id.rbPopupDeEn) PlaybackDirection.DE_EN else PlaybackDirection.EN_DE
+                val newSettings = settingsRepo.getSettings().copy(
+                    testMode = cbTestMode.isChecked,
+                    touchMode = cbTouchMode.isChecked,
+                    playbackDirection = newDir
+                )
+                settingsRepo.saveSettings(newSettings)
+                appSettings = newSettings
                 playbackService?.playbackState?.value?.let { updateUI(it) }
-                
-                true
             }
-            popup.show()
+            
+            cbTestMode.setOnCheckedChangeListener { _, _ -> applySettings() }
+            cbTouchMode.setOnCheckedChangeListener { _, _ -> applySettings() }
+            rgDirection.setOnCheckedChangeListener { _, _ -> applySettings() }
+            
+            btnDirHeader.setOnClickListener {
+                if (llDirOptions.visibility == android.view.View.GONE) {
+                    llDirOptions.visibility = android.view.View.VISIBLE
+                    ivExpand.rotation = 180f
+                } else {
+                    llDirOptions.visibility = android.view.View.GONE
+                    ivExpand.rotation = 0f
+                }
+            }
+            
+            val displayMetrics = resources.displayMetrics
+            val screenHeight = displayMetrics.heightPixels
+            val location = IntArray(2)
+            binding.btnTools.getLocationOnScreen(location)
+            val toolsIconBottomY = location[1] + binding.btnTools.height
+            var statusBarHeight = 0
+            val resourceId = resources.getIdentifier("status_bar_height", "dimen", "android")
+            if (resourceId > 0) {
+                statusBarHeight = resources.getDimensionPixelSize(resourceId)
+            }
+            val availableHeight = (screenHeight - (toolsIconBottomY + statusBarHeight) - (screenHeight * 0.15)).toInt()
+            
+            popupView.measure(android.view.View.MeasureSpec.UNSPECIFIED, android.view.View.MeasureSpec.UNSPECIFIED)
+            val contentHeight = popupView.measuredHeight
+            
+            if (contentHeight > availableHeight && availableHeight > 0) {
+                popupWindow.height = availableHeight
+            }
+            
+            popupWindow.showAsDropDown(binding.btnTools, 0, 0)
         }
 
         binding.btnPlayPause.setOnClickListener {
