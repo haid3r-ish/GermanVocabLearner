@@ -39,13 +39,16 @@ class DatasetEditorActivity : AppCompatActivity() {
         }
 
         binding.btnSave.setOnClickListener {
-            val filename = binding.etFilename.text.toString().trim()
+            val rawFilename = binding.etFilename.text.toString().trim()
             val json = binding.etJsonContent.text.toString()
             
-            if (filename.isEmpty()) {
+            if (rawFilename.isEmpty()) {
                 Toast.makeText(this, "Please enter a filename", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+
+            val relativePath = intent.getStringExtra("EXTRA_RELATIVE_PATH") ?: ""
+            val filename = if (relativePath.isEmpty()) rawFilename else "$relativePath/$rawFilename"
 
             if (repository.saveRawJson(filename, json)) {
                 Toast.makeText(this, "Dataset saved successfully", Toast.LENGTH_SHORT).show()

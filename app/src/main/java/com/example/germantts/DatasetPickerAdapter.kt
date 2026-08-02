@@ -16,6 +16,7 @@ class DatasetPickerAdapter(
 ) : RecyclerView.Adapter<DatasetPickerAdapter.DatasetViewHolder>() {
 
     class DatasetViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val ivIcon: android.widget.ImageView = view.findViewById(R.id.ivIcon)
         val tvName: TextView = view.findViewById(R.id.tvDatasetName)
         val btnDelete: ImageButton = view.findViewById(R.id.btnDelete)
     }
@@ -29,6 +30,14 @@ class DatasetPickerAdapter(
     override fun onBindViewHolder(holder: DatasetViewHolder, position: Int) {
         val item = datasets[position]
         holder.tvName.text = item.name
+        
+        if (item.isDirectory) {
+            holder.ivIcon.setImageResource(android.R.drawable.ic_menu_agenda)
+            holder.btnDelete.visibility = View.GONE
+        } else {
+            holder.ivIcon.setImageResource(android.R.drawable.ic_menu_sort_by_size)
+            holder.btnDelete.visibility = View.VISIBLE
+        }
 
         holder.itemView.setOnClickListener {
             onDatasetSelected(item)

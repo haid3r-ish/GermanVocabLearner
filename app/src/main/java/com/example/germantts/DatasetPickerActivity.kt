@@ -14,6 +14,7 @@ class DatasetPickerActivity : AppCompatActivity() {
     private lateinit var repository: DatasetRepository
     private lateinit var prefs: PrefsManager
     private lateinit var adapter: DatasetPickerAdapter
+    private var currentRelativePath = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,13 +25,41 @@ class DatasetPickerActivity : AppCompatActivity() {
         prefs = PrefsManager(this)
         repository.initializeDefaultDatasetIfNeeded(prefs)
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (currentRelativePath.isNotEmpty()) {
+                    val lastSlashIndex = currentRelativePath.lastIndexOf('/')
+                    currentRelativePath = if (lastSlashIndex != -1) {
+                        currentRelativePath.substring(0, lastSlashIndex)
+                    } else {
+                        ""
+                    }
+                    refreshList()
+                } else {
+                    finish()
+                }
+            }
+        })
+
         binding.toolbar.setNavigationOnClickListener {
-            finish()
+            onBackPressedDispatcher.onBackPressed()
         }
 
         binding.fabAdd.setOnClickListener {
-            val intent = Intent(this, DatasetEditorActivity::class.java)
-            startActivity(intent)
+            if (currentRelativePath.isEmpty()) {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Create New")
+                    .setItems(arrayOf("New File", "New Folder")) { _, which ->
+                        if (which == 0) {
+                            launchEditor()
+                        } else {
+                            showCreateFolderDialog()
+                        }
+                    }
+                    .show()
+            } else {
+                launchEditor()
+            }
         }
 
         binding.btnCopyPrompt.setOnClickListener {
@@ -46,6 +75,40 @@ class DatasetPickerActivity : AppCompatActivity() {
         setupRecyclerView()
     }
 
+    private fun launchEditor() {
+        val intent = Intent(this, DatasetEditorActivity::class.java)
+        intent.putExtra("EXTRA_RELATIVE_PATH", currentRelativePath)
+        startActivity(intent)
+    }
+
+    private fun showCreateFolderDialog() {
+        val input = android.widget.EditText(this)
+        val margin = (16 * resources.displayMetrics.density).toInt()
+        val container = android.widget.FrameLayout(this)
+        val params = android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.setMargins(margin, margin, margin, margin)
+        input.layoutParams = params
+        input.hint = "Folder Name"
+        container.addView(input)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("New Folder")
+            .setView(container)
+            .setPositiveButton("Create") { _, _ ->
+                val name = input.text.toString().trim()
+                if (repository.createFolder(currentRelativePath, name)) {
+                    refreshList()
+                } else {
+                    Toast.makeText(this, "Invalid name or folder exists", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     override fun onResume() {
         super.onResume()
         refreshList()
@@ -54,19 +117,23 @@ class DatasetPickerActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         adapter = DatasetPickerAdapter(emptyList(),
             onDatasetSelected = { file ->
-                prefs.selectedDataset = file.name
-                Toast.makeText(this, "Selected ${file.name}", Toast.LENGTH_SHORT).show()
-                
-                // Let MainActivity know we changed dataset (will be handled by binding there)
-                finish()
+                if (file.isDirectory) {
+                    currentRelativePath = repository.getRelativePath(file)
+                    refreshList()
+                } else {
+                    prefs.selectedDataset = repository.getRelativePath(file)
+                    Toast.makeText(this, "Selected ${file.name}", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
             },
             onDatasetDeleted = { file ->
+                val relativePath = repository.getRelativePath(file)
                 MaterialAlertDialogBuilder(this)
                     .setTitle("Delete Dataset")
                     .setMessage("Are you sure you want to delete ${file.name}?")
                     .setPositiveButton("Delete") { _, _ ->
-                        if (repository.deleteDataset(file.name)) {
-                            if (prefs.selectedDataset == file.name) {
+                        if (repository.deleteDataset(relativePath)) {
+                            if (prefs.selectedDataset == relativePath) {
                                 prefs.selectedDataset = null
                             }
                             refreshList()
@@ -77,11 +144,13 @@ class DatasetPickerActivity : AppCompatActivity() {
                     .show()
             },
             onDatasetLongClick = { file ->
-                val content = file.readText()
-                val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                val clip = android.content.ClipData.newPlainText("JSON", content)
-                clipboard.setPrimaryClip(clip)
-                Toast.makeText(this, "Content copied to clipboard", Toast.LENGTH_SHORT).show()
+                if (!file.isDirectory) {
+                    val content = file.readText()
+                    val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    val clip = android.content.ClipData.newPlainText("JSON", content)
+                    clipboard.setPrimaryClip(clip)
+                    Toast.makeText(this, "Content copied to clipboard", Toast.LENGTH_SHORT).show()
+                }
             }
         )
         binding.rvDatasets.layoutManager = LinearLayoutManager(this)
@@ -89,7 +158,8 @@ class DatasetPickerActivity : AppCompatActivity() {
     }
 
     private fun refreshList() {
-        val list = repository.getAvailableDatasets()
+        binding.toolbar.title = if (currentRelativePath.isEmpty()) "Datasets" else currentRelativePath
+        val list = repository.getAvailableDatasets(currentRelativePath)
         adapter.updateData(list)
     }
 }
